@@ -35,10 +35,10 @@ func TestDemo(t *testing.T) {
 	conf.SetRandomSeed(0)
 	context := exec.NewContext(&conf)
 	scan := bufio.NewScanner(strings.NewReader(demo.Text()))
-	for scan.Scan() {
+	for line := 1; scan.Scan(); line++ {
 		run.Ivy(context, scan.Text(), stdout, stderr)
 		if stderr.Len() > 0 {
-			t.Fatal(stderr.String())
+			t.Fatalf("demo/demo.ivy:%d:  %s", line, stderr.String())
 		}
 	}
 	result := stdout.String()

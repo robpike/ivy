@@ -236,6 +236,7 @@ sqrt 2
 e**1e6
 log e**1e6
 (2**1e3)/(3**1e2)
+)format '%.12g' # Put it back to a modest value.
 # User-defined operators are declared as unary or binary (or both). This one computes the (unary) average.
 op avg x = (+/x)/rho x
 avg iota 100
@@ -294,5 +295,31 @@ values o., "♠♡♣♢"
 # right-hand operand as its result; otherwise execution continues.
 op a gcd b = a == b: a; a > b: b gcd a-b; a gcd b-a
 1562 gcd !11
-# That's it! Have fun.
+# Most operators accept a vector on the right, but sometimes
+# we want one to apply separately to each element of the vector.
+# Here's an example.
+2 7 3 max 4 5 6
+# If instead we want max to be applied pairwise and return the vector,
+# we can append an @ to the operator to do it iteratively:
+2 7 3 max@ 4 5 6
+# The result is a vector of the left argument applied to each element
+# of the right. Or we can iterate on the left instead.
+2 7 3 @max 4 5 6
+# Or even on both sides.
+2 7 3 @max@ 4 5 6
+# Here's a more interesting example, a table showing the factorial
+# of the first n integers. The transp operator transposes the result
+# so it displays vertically.
+op table n = transp 2 n rho (iota n), !@ iota n
+table 5
+# Ivy lets you pass an operator as an argument. You may need to
+# parenthesize it to avoid it executing immediately. Here's a
+# version of the table function that accepts which operator
+# to display.
+op oper table n = transp 2 n rho (iota n), oper@ iota n
+(!) table 5
+(sqrt) table 5
+# There is much more to explore, but these examples should give you
+# the flavor of this stye of language, not just ivy in particular.
+# Have fun.
 # For more information visit https://pkg.go.dev/robpike.io/ivy
