@@ -122,3 +122,9 @@ condprint 1
 
 :if (val msg=trap 1 / 0 )[1]===(); print msg; :else print val :end
 	:1:21: division by zero
+
+# Issue 271: Errorf always cleared the stack;  during a trap need to preserve it.
+op divbyzero x = trap x / 0
+op foo x = done = "done"; a = divbyzero x; a done
+foo 1
+	(()  :1:25: division by zero) done

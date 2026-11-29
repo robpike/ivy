@@ -33,8 +33,11 @@ type Context struct {
 	// pos records the source position.
 	pos value.Pos
 
-	// Used to silence tracing for caught failures.
+	// disableTracing silences tracing for caught failures.
 	disableTracing bool
+
+	// trapStackDepth holds the stack depth when the trap is executed.
+	trapStackDepth int
 }
 
 // NewContext returns a new execution context: the stack and variables,
@@ -114,10 +117,6 @@ func (c *Context) Local(name string) *value.Var {
 	return nil
 }
 
-func (c *Context) initStack() {
-	c.Stack = c.Stack[:0]
-}
-
 func (c *Context) TopOfStack() *value.Frame {
 	if len(c.Stack) == 0 {
 		return nil
@@ -170,12 +169,22 @@ func (c *Context) Errorf(format string, args ...interface{}) {
 	if !disableTracing {
 		c.StackTrace()
 	}
-	c.initStack()
+	for len(c.Stack) > c.trapStackDepth {
+		c.pop()
+	}
 	panic(err)
 }
 
-func (c *Context) DisableTracing(t bool) {
+func (c *Context) InTrap(t bool) {
 	c.disableTracing = t
+	if t {
+		if c.trapStackDepth > 0 {
+			c.Errorf("cannot nest traps")  // TODO: Could allow this, but hardly worth it.
+		}
+		c.trapStackDepth = len(c.Stack)
+	} else {
+		c.trapStackDepth = 0
+	}
 }
 
 // Eval evaluates a list of expressions.

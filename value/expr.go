@@ -47,9 +47,9 @@ func (u *UnaryExpr) Eval(context Context) Value {
 // before the argument is evaluated. The result is pair, either
 // (value ()) for successful execution or (() "description") for failure.
 func (u *UnaryExpr) trap(context Context) (result Value) {
-	context.DisableTracing(true)
+	context.InTrap(true)
 	defer func() {
-		context.DisableTracing(false)
+		context.InTrap(false)
 		err := recover()
 		if err != nil {
 			var msg string

@@ -171,8 +171,8 @@ type Context interface {
 	// StackTrace prints the execution stack.
 	StackTrace()
 
-	// DisableTracing can disable tracing for the "failed" error catcher.
-	DisableTracing(bool)
+	// InTrap is called when we are starting a "trap" operation.
+	InTrap(bool)
 
 	// Pos and SetPos handle recording of source position for error reports.
 	Pos() Pos
